@@ -637,10 +637,19 @@ function updateHUD() {
 
 // --- Input ---
 
-window.addEventListener('keydown', e => {
-  keys[e.code] = true;
+const GAME_KEYS = new Set([
+  'KeyW', 'KeyA', 'KeyS', 'KeyD',
+  'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+  'Space', 'KeyJ', 'KeyR'
+]);
 
-  if (e.code === 'Space' || e.code === 'KeyJ') {
+function isGameKey(code) {
+  return GAME_KEYS.has(code);
+}
+
+window.addEventListener('keydown', e => {
+  if (isGameKey(e.code)) {
+    keys[e.code] = true;
     e.preventDefault();
   }
 
@@ -654,7 +663,20 @@ window.addEventListener('keydown', e => {
 });
 
 window.addEventListener('keyup', e => {
-  keys[e.code] = false;
+  if (isGameKey(e.code)) {
+    keys[e.code] = false;
+    e.preventDefault();
+  }
+});
+
+// Keep focus on the game area to capture keys reliably
+canvas.addEventListener('click', () => {
+  window.focus();
+  canvas.focus();
+});
+
+window.addEventListener('load', () => {
+  window.focus();
 });
 
 // --- Main loop ---
